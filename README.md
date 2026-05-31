@@ -17,9 +17,9 @@
 
 > **You don't need a $2,000 machine to build Android apps.**
 >
-> Android Studio is an 8 GB RAM-hungry, 4+ GB beast that assumes you have hardware to spare. Millions of developers don't. Students in developing countries, hobbyists on ageing laptops, tinkerers on hand-me-down desktops — they're all locked out of Android development by a single bottleneck: the IDE they can't run.
+> Android Studio is an 8 GB RAM-hungry, 4+ GB beast that assumes you have hardware to spare. Millions of developers don't.
 >
-> **BTD Android Kit removes that bottleneck entirely.**
+> **Enter the new era of AI + BTD:** Combine an AI coding assistant (like **Cursor, Claude, or Antigravity**) with **BTD Android Kit**, and you completely eliminate the need for Android Studio. The AI writes your code, and BTD handles the compilation, wireless deployment, and log streaming. BTD even includes an **MCP server** so AI agents can trigger builds and deploy directly to your phone!
 >
 > With just a JDK, the Android SDK command-line tools (~200 MB total), and Python 3.9+, you get the full cycle: **Build** your APK, **Test** it live on your phone with real-time logcat in the browser, and **Deploy** a signed release bundle straight to the Google Play Store. No IDE. No 16 GB RAM. No excuses.
 >
@@ -31,6 +31,8 @@
 
 | Command | What happens |
 |---------|-------------|
+| `btd init` | **Setup** — Automates Android SDK download and config generation |
+| `btd --config app.json mcp` | **AI Integration** — Starts an MCP server for Cursor/Claude/Antigravity to interact with the project |
 | `btd --config app.json dev` | **Full cycle** — Build debug APK → deploy to phone via wireless ADB → launch app → open logcat viewer → start LAN download server |
 | `btd --config app.json build` | **Build** — Compile debug APK only |
 | `btd --config app.json bundle` | **Deploy** — Build signed release AAB for Play Store upload |
@@ -62,37 +64,26 @@
 
 > **Total disk footprint: ~200 MB** — compare that to Android Studio's 4+ GB.
 
-### 1. Install the SDK command-line tools
-
-Download the [command-line tools](https://developer.android.com/studio#command-line-tools-only), unpack them, then install the minimum packages:
-
-```bash
-sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-```
-
-Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to the SDK directory, **or** create a `local.properties` file in your project with:
-
-```properties
-sdk.dir=/path/to/your/android/sdk
-```
-
-### 2. Install BTD Android Kit
+### 1. Install BTD Android Kit
 
 ```bash
 pip install -e .
 ```
+*(If you want to use the AI Agent MCP server, install via `pip install -e ".[mcp]"*)*
 
 This gives you the `btd` command globally.
 
-### 3. Configure your app
+### 2. Auto-Setup the SDK
 
-Copy the example config into your Android project:
+Run the initialization command. If you don't have the Android SDK installed, this will download the command-line tools, install the necessary packages (`platform-tools`, `build-tools`, `platforms`), and generate a default `deploy/app.deploy.json`:
 
 ```bash
-cp config.example.json deploy/myapp.deploy.json
+btd init
 ```
 
-Edit the key fields:
+### 3. Configure your app
+
+Open `deploy/app.deploy.json` and edit the key fields:
 
 ```jsonc
 {

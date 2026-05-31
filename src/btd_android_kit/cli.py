@@ -15,6 +15,8 @@ from btd_android_kit.gradle import run_gradle
 from btd_android_kit.logcat.server import build_logcat_html, run_logcat_server
 from btd_android_kit.staging import serve_staging
 from btd_android_kit.wireless import ensure_device_install_launch, load_wireless, resolve_serial_for_logcat
+from btd_android_kit.init_setup import init_project
+from btd_android_kit.mcp_server import run_mcp_server
 
 
 def _start_logcat_thread(cfg: KitConfig, adb: str, serial: Optional[str]) -> None:
@@ -102,12 +104,20 @@ def main() -> None:
         prog="btd",
         description="BTD Android Kit: Build, Test & Deploy Android apps -- no Android Studio required.",
     )
+    
+    # Extract config argument optionally depending on the command
     p.add_argument(
         "--config",
-        required=True,
-        help="Path to deploy JSON (see config.example.json in this package)",
+        required=False,
+        help="Path to deploy JSON (required for most commands, not required for 'init')",
     )
     sub = p.add_subparsers(dest="command", required=True)
+
+    # Init
+    sub.add_parser("init", help="Automated setup: download SDK, install tools, create config")
+
+    # MCP
+    sub.add_parser("mcp", help="Start MCP server for AI agents (Cursor, Claude, Antigravity)")
 
     d = sub.add_parser("dev", help="Build -> Deploy -> Test: assembleDebug, device install, logcat, HTTP staging")
     d.add_argument("--skip-device", action="store_true")
@@ -122,6 +132,16 @@ def main() -> None:
     sub.add_parser("serve", help="HTTP staging only (expects APK/AAB already in build outputs)")
 
     args = p.parse_args()
+
+    if args.command == "init":
+        sys.exit(init_project())
+
+    if not args.config:
+        print(f"Error: --config is required for command '{args.command}'", file=sys.stderr)
+        sys.exit(1)
+
+    if args.command == "mcp":
+        sys.exit(run_mcp_server(args.config))
 
     try:
         cfg = load_config(args.config)
