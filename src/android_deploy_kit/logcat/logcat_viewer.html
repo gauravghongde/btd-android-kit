@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__KIT_TITLE__ — Logcat</title>
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --panel: #252526;
+      --border: #3c3c3c;
+      --text: #d4d4d4;
+      --muted: #858585;
+      --v: #6a9955;
+      --d: #4fc1ff;
+      --i: #4ec9b0;
+      --w: #dcdcaa;
+      --e: #f14c4c;
+      --f: #c586c0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      margin-right: 12px;
+    }
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-left: 1px solid var(--border);
+    }
+    .group:first-of-type { border-left: none; }
+    label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    input[type="text"], input[type="number"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      min-width: 120px;
+    }
+    input[type="number"] { width: 72px; min-width: 72px; }
+    button {
+      background: #0e639c;
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    button.secondary { background: #3c3c3c; }
+    button.active { box-shadow: inset 0 0 0 2px #fff8; }
+    .levels label { display: inline-flex; align-items: center; gap: 2px; margin-right: 4px; cursor: pointer; }
+    .levels input { accent-color: #0e639c; }
+    #status {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    #log {
+      flex: 1;
+      overflow: auto;
+      font-family: "Cascadia Code", "Consolas", "Monaco", monospace;
+      font-size: 12px;
+      line-height: 1.35;
+      padding: 4px 0;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      padding: 1px 12px;
+      border-bottom: 1px solid #2d2d2d;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .row:hover { background: #2a2d2e; }
+    .row .ts { color: var(--muted); flex: 0 0 150px; }
+    .row .lv { flex: 0 0 18px; font-weight: 700; text-align: center; }
+    .row .tg { color: #ce9178; flex: 0 0 140px; overflow: hidden; text-overflow: ellipsis; }
+    .row .msg { flex: 1; min-width: 0; }
+    .L-V .lv { color: var(--v); }
+    .L-D .lv { color: var(--d); }
+    .L-I .lv { color: var(--i); }
+    .L-W .lv { color: var(--w); }
+    .L-E .lv { color: var(--e); }
+    .L-F .lv { color: var(--f); }
+    .L-? .lv { color: #888; }
+    .hl { background: #613315; outline: 1px solid #f90; }
+    #stats { font-size: 11px; color: var(--muted); padding: 4px 12px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>__KIT_TITLE__</h1>
+    <div class="group">
+      <button type="button" id="btnPause">Pause</button>
+      <button type="button" id="btnClear" class="secondary">Clear view</button>
+      <button type="button" id="btnCopy" class="secondary">Copy visible</button>
+    </div>
+    <div class="group levels">
+      <span style="font-size:11px;color:var(--muted)">Level</span>
+      <label><input type="checkbox" data-lv="V" checked /> V</label>
+      <label><input type="checkbox" data-lv="D" checked /> D</label>
+      <label><input type="checkbox" data-lv="I" checked /> I</label>
+      <label><input type="checkbox" data-lv="W" checked /> W</label>
+      <label><input type="checkbox" data-lv="E" checked /> E</label>
+      <label><input type="checkbox" data-lv="F" checked /> F</label>
+    </div>
+    <div class="group">
+      <label for="q">Search</label>
+      <input type="text" id="q" placeholder="substring…" />
+    </div>
+    <div class="group">
+      <label for="tag">Tag</label>
+      <input type="text" id="tag" placeholder="e.g. ActivityManager" />
+    </div>
+    <div class="group">
+      <label for="pkg">Package</label>
+      <input type="text" id="pkg" value="__DEFAULT_PKG__" placeholder="package substring" />
+    </div>
+    <div class="group">
+      <label for="max">Max lines</label>
+      <input type="number" id="max" min="500" max="50000" value="8000" step="500" />
+    </div>
+    <div class="group">
+      <label><input type="checkbox" id="autoscroll" checked /> Auto-scroll</label>
+    </div>
+    <div class="group">
+      <label><input type="checkbox" id="regex" /> Regex search</label>
+    </div>
+    <span id="status">Connecting…</span>
+  </header>
+  <div id="log"></div>
+  <div id="stats">Received: 0 · Shown: 0 · Paused buffer: 0</div>
+  <script>
+    const logEl = document.getElementById("log");
+    const statusEl = document.getElementById("status");
+    const statsEl = document.getElementById("stats");
+    const btnPause = document.getElementById("btnPause");
+    const q = document.getElementById("q");
+    const tagF = document.getElementById("tag");
+    const pkgF = document.getElementById("pkg");
+    const maxEl = document.getElementById("max");
+    const autoscroll = document.getElementById("autoscroll");
+    const regexCb = document.getElementById("regex");
+
+    let paused = false;
+    let pauseBuffer = [];
+    let entries = [];
+    let received = 0;
+    let searchRe = null;
+    let raf = null;
+
+    function levelEnabled(lv) {
+      const c = document.querySelector('.levels input[data-lv="' + lv + '"]');
+      return !c || c.checked;
+    }
+
+    function matches(e) {
+      if (!levelEnabled(e.level || "?")) return false;
+      const tagNeed = tagF.value.trim().toLowerCase();
+      if (tagNeed && !(e.tag || "").toLowerCase().includes(tagNeed)) return false;
+      const pkgNeed = pkgF.value.trim().toLowerCase();
+      if (pkgNeed) {
+        const hay = ((e.msg || "") + " " + (e.raw || "")).toLowerCase();
+        if (!hay.includes(pkgNeed)) return false;
+      }
+      const sq = q.value.trim();
+      if (sq) {
+        try {
+          if (regexCb.checked) {
+            if (!searchRe || searchRe.source !== sq) searchRe = new RegExp(sq, "i");
+            if (!searchRe.test(e.raw || "")) return false;
+          } else {
+            if (!(e.raw || "").toLowerCase().includes(sq.toLowerCase())) return false;
+          }
+        } catch (_) { return false; }
+      }
+      return true;
+    }
+
+    function trimStore() {
+      const max = Math.max(500, parseInt(maxEl.value, 10) || 8000);
+      while (entries.length > max) entries.shift();
+    }
+
+    const RENDER_CAP = 1500;
+
+    function render() {
+      const filtered = [];
+      for (let i = 0; i < entries.length; i++) {
+        if (matches(entries[i])) filtered.push(entries[i]);
+      }
+      const slice =
+        filtered.length > RENDER_CAP
+          ? filtered.slice(-RENDER_CAP)
+          : filtered;
+
+      const frag = document.createDocumentFragment();
+      const scrollBottom =
+        logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 80;
+
+      for (let i = 0; i < slice.length; i++) {
+        const e = slice[i];
+        const row = document.createElement("div");
+        row.className = "row L-" + (e.level || "?");
+        const ts = document.createElement("span");
+        ts.className = "ts";
+        ts.textContent = e.t || "";
+        const lv = document.createElement("span");
+        lv.className = "lv";
+        lv.textContent = e.level || "?";
+        const tg = document.createElement("span");
+        tg.className = "tg";
+        tg.textContent = e.tag || "";
+        const msg = document.createElement("span");
+        msg.className = "msg";
+        let text = e.msg || "";
+        if (regexCb.checked && q.value.trim() && searchRe) {
+          msg.innerHTML = escapeHtml(text).replace(searchRe, (m) => '<span class="hl">' + escapeHtml(m) + "</span>");
+        } else if (q.value.trim() && !regexCb.checked) {
+          const low = text.toLowerCase();
+          const needle = q.value.trim().toLowerCase();
+          let out = "";
+          let start = 0;
+          let idx;
+          while ((idx = low.indexOf(needle, start)) >= 0) {
+            out += escapeHtml(text.slice(start, idx)) + '<span class="hl">' + escapeHtml(text.slice(idx, idx + needle.length)) + "</span>";
+            start = idx + needle.length;
+          }
+          out += escapeHtml(text.slice(start));
+          msg.innerHTML = out;
+        } else {
+          msg.textContent = text;
+        }
+        row.appendChild(ts);
+        row.appendChild(lv);
+        row.appendChild(tg);
+        row.appendChild(msg);
+        frag.appendChild(row);
+      }
+
+      logEl.textContent = "";
+      logEl.appendChild(frag);
+      statsEl.textContent =
+        "Received: " +
+        received +
+        " · Stored: " +
+        entries.length +
+        " · Matched: " +
+        filtered.length +
+        (filtered.length > RENDER_CAP ? " (showing last " + RENDER_CAP + ")" : "") +
+        " · Paused: " +
+        pauseBuffer.length;
+
+      if (autoscroll.checked && scrollBottom) logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function scheduleRender() {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = null;
+        render();
+      });
+    }
+
+    function ingest(obj, opts) {
+      const countReceived = !opts || opts.countReceived !== false;
+      if (countReceived) received++;
+      if (paused) {
+        pauseBuffer.push(obj);
+        if (pauseBuffer.length > 5000) pauseBuffer.shift();
+        statsEl.textContent =
+          "Received: " + received + " · Paused · Buffer: " + pauseBuffer.length;
+        return;
+      }
+      entries.push(obj);
+      trimStore();
+      scheduleRender();
+    }
+
+    const es = new EventSource("/api/log/stream");
+    es.onopen = () => {
+      statusEl.textContent = "Live";
+      statusEl.style.color = "#4ec9b0";
+    };
+    es.onerror = () => {
+      statusEl.textContent = "Disconnected — refresh page";
+      statusEl.style.color = "#f14c4c";
+    };
+    es.onmessage = (ev) => {
+      try {
+        ingest(JSON.parse(ev.data), { countReceived: true });
+      } catch (_) {}
+    };
+
+    btnPause.addEventListener("click", () => {
+      paused = !paused;
+      btnPause.textContent = paused ? "Resume" : "Pause";
+      btnPause.classList.toggle("active", paused);
+      if (!paused) {
+        pauseBuffer.forEach(function (o) {
+          ingest(o, { countReceived: false });
+        });
+        pauseBuffer = [];
+      }
+      scheduleRender();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      entries = [];
+      pauseBuffer = [];
+      received = 0;
+      render();
+    });
+
+    document.getElementById("btnCopy").addEventListener("click", async () => {
+      const lines = [];
+      logEl.querySelectorAll(".row").forEach((row) => lines.push(row.innerText.replace(/\s+/g, " ").trim()));
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        statusEl.textContent = "Copied " + lines.length + " lines";
+        setTimeout(() => (statusEl.textContent = "Live"), 1500);
+      } catch (_) {}
+    });
+
+    ["q", "tag", "pkg", "max"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", scheduleRender);
+    });
+    document.querySelectorAll(".levels input").forEach((el) => el.addEventListener("change", scheduleRender));
+    regexCb.addEventListener("change", () => {
+      searchRe = null;
+      scheduleRender();
+    });
+  </script>
+</body>
+</html>

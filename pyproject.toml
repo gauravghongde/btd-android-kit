@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "android-deploy-kit"
+version = "0.1.0"
+description = "Config-driven Gradle builds, wireless ADB deploy, filtered logcat UI, and LAN APK/AAB serving — without Android Studio."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Gaurav Ghongde", email = "gauravghongde@users.noreply.github.com" }]
+keywords = ["android", "adb", "gradle", "deploy", "logcat", "wireless", "apk", "aab"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Build Tools",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/gauravghongde/android-deploy-kit"
+Repository = "https://github.com/gauravghongde/android-deploy-kit"
+Issues = "https://github.com/gauravghongde/android-deploy-kit/issues"
+Changelog = "https://github.com/gauravghongde/android-deploy-kit/blob/main/CHANGELOG.md"
+
+[project.scripts]
+android-deploy = "android_deploy_kit.cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "ruff>=0.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+android_deploy_kit = ["logcat/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120

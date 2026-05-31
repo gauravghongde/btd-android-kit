@@ -1,0 +1,41 @@
+{
+  "_comment": "Copy to your app repo (e.g. deploy/myapp.deploy.json). Paths are relative to this JSON file unless absolute.",
+  "display_name": "My Android App",
+  "project_root": "..",
+  "application_id": "com.example.myapp",
+  "main_activity": ".MainActivity",
+  "logcat_default_package_filter": "com.example.myapp",
+  "artifacts": {
+    "debug_apk": "app/build/outputs/apk/debug/app-debug.apk",
+    "release_aab": "app/build/outputs/bundle/release/app-release.aab"
+  },
+  "gradle": {
+    "wrapper_windows": "gradlew.bat",
+    "wrapper_unix": "./gradlew",
+    "task_assemble_debug": "assembleDebug",
+    "task_bundle_release": "bundleRelease"
+  },
+  "java_home_candidates": [
+    "env:JAVA_HOME",
+    "C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.13.11-hotspot",
+    "C:\\Program Files\\Eclipse Adoptium\\jdk-21",
+    "C:\\Program Files\\Java\\jdk-17",
+    "/usr/lib/jvm/java-17-openjdk-amd64",
+    "/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+  ],
+  "extra_android_sdk_search_roots": [],
+  "network": {
+    "apk_server_host": "0.0.0.0",
+    "apk_server_port": 8080,
+    "logcat_bind_host": "127.0.0.1",
+    "logcat_port": 8766,
+    "staging_dir": "deploy_staging",
+    "download_apk_filename": "app-debug.apk",
+    "download_page_title": "Download build",
+    "include_aab_in_staging": false,
+    "download_aab_filename": "app-release.aab"
+  },
+  "wireless": {
+    "state_file": "deploy/deploy_wireless.json"
+  }
+}

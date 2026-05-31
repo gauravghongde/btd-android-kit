@@ -1,0 +1,41 @@
+# ─── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+*.tar.gz
+*.manifest
+*.spec
+
+# ─── Virtual environments ─────────────────────────────────
+.venv/
+venv/
+ENV/
+env/
+
+# ─── IDE / Editor ─────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ─── OS ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ─── Project-specific ────────────────────────────────────
+deploy_staging/
+deploy_wireless.json
+keystore.properties
+*.jks
+*.keystore
+local.properties
