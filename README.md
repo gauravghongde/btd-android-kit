@@ -59,8 +59,7 @@
 |------|-------|
 | **Python 3.9+** | [Download](https://www.python.org/downloads/) |
 | **JDK 17** | [Eclipse Temurin](https://adoptium.net/) (recommended) or any OpenJDK distribution |
-| **Android SDK** (CLI tools only) | [Command-line tools](https://developer.android.com/studio#command-line-tools-only) (~150 MB) |
-| **Your Android project** | Must include the Gradle wrapper (`gradlew` / `gradlew.bat`) |
+| **Your Android project** | **IMPORTANT**: You must already have an existing Android project (with a `gradlew` / `gradlew.bat` wrapper). BTD is a supporting toolchain that runs *inside* your existing project. |
 
 > **Total disk footprint: ~200 MB** — compare that to Android Studio's 4+ GB.
 
@@ -73,17 +72,23 @@ pip install -e .
 
 This gives you the `btd` command globally.
 
-### 2. Auto-Setup the SDK
+### 2. Initialize your project
 
-Run the initialization command. If you don't have the Android SDK installed, this will download the command-line tools, install the necessary packages (`platform-tools`, `build-tools`, `platforms`), and generate a default `deploy/app.deploy.json`:
+Navigate into the root directory of your **existing Android project** and run the setup command. 
 
 ```bash
+cd /path/to/your/android/project
 btd init
 ```
 
+**What this does:**
+1. Automatically downloads the Android SDK command-line tools if you don't have them.
+2. Installs the necessary packages (`platform-tools`, `build-tools`, `platforms`).
+3. Generates a default configuration file at `deploy/app.deploy.json` (so you don't have to create it manually).
+
 ### 3. Configure your app
 
-Open `deploy/app.deploy.json` and edit the key fields:
+Open the newly generated `deploy/app.deploy.json` file in a text editor and update it with your app's specific details:
 
 ```jsonc
 {
