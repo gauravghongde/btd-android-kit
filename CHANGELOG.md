@@ -8,8 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
-- **`dev` command** — `assembleDebug`, wireless ADB deploy, uninstall/install/launch, browser-based logcat viewer, and LAN APK staging server in one step.
-- **`apk` command** — Build debug APK only.
+- **`dev` command** — Full Build → Test → Deploy cycle: `assembleDebug`, wireless ADB deploy, uninstall/install/launch, browser-based logcat viewer, and LAN APK staging server.
+- **`build` command** — Build debug APK only.
 - **`bundle` command** — Build signed release AAB (`bundleRelease`) for Play Store upload, with optional `--serve-after` flag.
 - **`serve` command** — Serve existing build artifacts over HTTP for LAN sideloading.
 - **Config-driven workflow** — JSON configuration for app ID, activity, artifact paths, JDK locations, network ports, and more.
@@ -20,4 +20,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **Smart ADB discovery** — Searches `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `local.properties`, `LOCALAPPDATA`, and common install paths.
 - **Smart JAVA_HOME resolution** — Auto-detects JDK from a configurable candidate list with `env:` variable support.
 - **Cross-platform support** — Works on Windows, macOS, and Linux.
-- **Zero runtime dependencies** — Uses only Python standard library.
+- **Zero runtime dependencies** — Uses only the Python standard library.

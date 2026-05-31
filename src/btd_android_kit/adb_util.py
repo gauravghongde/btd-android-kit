@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from typing import Dict, List, Optional, Tuple
 
-from android_deploy_kit.config_loader import KitConfig
+from btd_android_kit.config_loader import KitConfig
 
 _WIRELESS_IPV4_RE = re.compile(r"^\d{1,3}(\.\d{1,3}){3}:\d+$")
 

@@ -1,4 +1,4 @@
-# Contributing to android-deploy-kit
+# Contributing to BTD Android Kit
 
 Thanks for considering a contribution! This project thrives because of people like you.
 
@@ -6,8 +6,8 @@ Thanks for considering a contribution! This project thrives because of people li
 
 1. **Fork & clone** the repository:
    ```bash
-   git clone https://github.com/<your-username>/android-deploy-kit.git
-   cd android-deploy-kit
+   git clone https://github.com/<your-username>/btd-android-kit.git
+   cd btd-android-kit
    ```
 
 2. **Create a virtual environment** (recommended):
@@ -78,7 +78,7 @@ ruff check src/
 
 ## Reporting Issues
 
-- Use [GitHub Issues](https://github.com/gauravghongde/android-deploy-kit/issues).
+- Use [GitHub Issues](https://github.com/gauravghongde/btd-android-kit/issues).
 - Include your OS, Python version, and the full error output.
 - If it's a Gradle/ADB issue, include the relevant config JSON (redact passwords).
 

@@ -1,4 +1,4 @@
-"""Tests for config_loader module."""
+"""Tests for btd_android_kit modules."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from android_deploy_kit.config_loader import KitConfig, load_config, apply_java_home
+from btd_android_kit.config_loader import KitConfig, load_config, apply_java_home
 
 
 @pytest.fixture
@@ -188,24 +188,24 @@ class TestAdbUtil:
     """Tests for adb_util pure functions (no subprocess)."""
 
     def test_parse_gradle_sdk_dir_backslashes(self) -> None:
-        from android_deploy_kit.adb_util import parse_gradle_sdk_dir_value
+        from btd_android_kit.adb_util import parse_gradle_sdk_dir_value
 
         assert parse_gradle_sdk_dir_value("C\\:\\\\Android\\\\Sdk") == "C:\\Android\\Sdk"
 
     def test_parse_gradle_sdk_dir_plain(self) -> None:
-        from android_deploy_kit.adb_util import parse_gradle_sdk_dir_value
+        from btd_android_kit.adb_util import parse_gradle_sdk_dir_value
 
         assert parse_gradle_sdk_dir_value("/home/user/Android/Sdk") == "/home/user/Android/Sdk"
 
     def test_sdk_dir_from_local_properties(self, tmp_path: Path) -> None:
-        from android_deploy_kit.adb_util import sdk_dir_from_local_properties
+        from btd_android_kit.adb_util import sdk_dir_from_local_properties
 
         lp = tmp_path / "local.properties"
         lp.write_text("sdk.dir=/home/user/Android/Sdk\n", encoding="utf-8")
         assert sdk_dir_from_local_properties(str(tmp_path)) == "/home/user/Android/Sdk"
 
     def test_sdk_dir_missing_file(self, tmp_path: Path) -> None:
-        from android_deploy_kit.adb_util import sdk_dir_from_local_properties
+        from btd_android_kit.adb_util import sdk_dir_from_local_properties
 
         assert sdk_dir_from_local_properties(str(tmp_path)) is None
 
@@ -214,7 +214,7 @@ class TestLogcatParser:
     """Tests for logcat line parser."""
 
     def test_parse_standard_line(self) -> None:
-        from android_deploy_kit.logcat.server import parse_line
+        from btd_android_kit.logcat.server import parse_line
 
         line = "05-31 12:34:56.789  1234  5678 I ActivityManager: Start proc 9999"
         result = parse_line(line)
@@ -224,7 +224,7 @@ class TestLogcatParser:
         assert result["pid"] == "1234"
 
     def test_parse_unparseable_line(self) -> None:
-        from android_deploy_kit.logcat.server import parse_line
+        from btd_android_kit.logcat.server import parse_line
 
         result = parse_line("--- beginning of main")
         assert result["level"] == "?"

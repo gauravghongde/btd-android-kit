@@ -9,7 +9,7 @@ import socket
 import socketserver
 from pathlib import Path
 
-from android_deploy_kit.config_loader import KitConfig
+from btd_android_kit.config_loader import KitConfig
 
 
 def get_local_ip() -> str:

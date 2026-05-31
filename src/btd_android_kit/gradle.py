@@ -5,7 +5,7 @@ import os
 import subprocess
 import sys
 
-from android_deploy_kit.config_loader import KitConfig, apply_java_home
+from btd_android_kit.config_loader import KitConfig, apply_java_home
 
 
 def run_gradle(cfg: KitConfig, *tasks: str) -> int:

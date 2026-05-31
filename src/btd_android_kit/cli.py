@@ -1,4 +1,4 @@
-"""Command-line entry: android-deploy --config …"""
+"""Command-line entry: btd --config …"""
 from __future__ import annotations
 
 import argparse
@@ -9,12 +9,12 @@ import time
 import webbrowser
 from typing import Optional
 
-from android_deploy_kit.adb_util import resolve_adb_executable
-from android_deploy_kit.config_loader import KitConfig, load_config
-from android_deploy_kit.gradle import run_gradle
-from android_deploy_kit.logcat.server import build_logcat_html, run_logcat_server
-from android_deploy_kit.staging import serve_staging
-from android_deploy_kit.wireless import ensure_device_install_launch, load_wireless, resolve_serial_for_logcat
+from btd_android_kit.adb_util import resolve_adb_executable
+from btd_android_kit.config_loader import KitConfig, load_config
+from btd_android_kit.gradle import run_gradle
+from btd_android_kit.logcat.server import build_logcat_html, run_logcat_server
+from btd_android_kit.staging import serve_staging
+from btd_android_kit.wireless import ensure_device_install_launch, load_wireless, resolve_serial_for_logcat
 
 
 def _start_logcat_thread(cfg: KitConfig, adb: str, serial: Optional[str]) -> None:
@@ -99,7 +99,8 @@ def cmd_serve(cfg: KitConfig, args: argparse.Namespace) -> int:
 
 def main() -> None:
     p = argparse.ArgumentParser(
-        description="Android deploy kit: Gradle builds, ADB deploy, logcat UI, LAN downloads (no Android Studio required)."
+        prog="btd",
+        description="BTD Android Kit: Build, Test & Deploy Android apps -- no Android Studio required.",
     )
     p.add_argument(
         "--config",
@@ -108,14 +109,14 @@ def main() -> None:
     )
     sub = p.add_subparsers(dest="command", required=True)
 
-    d = sub.add_parser("dev", help="assembleDebug, device, logcat, HTTP staging (default workflow)")
+    d = sub.add_parser("dev", help="Build -> Deploy -> Test: assembleDebug, device install, logcat, HTTP staging")
     d.add_argument("--skip-device", action="store_true")
     d.add_argument("--skip-logcat", action="store_true")
     d.add_argument("--skip-serve", action="store_true")
 
-    sub.add_parser("apk", help="assembleDebug only")
+    sub.add_parser("build", help="Build debug APK only (assembleDebug)")
 
-    b = sub.add_parser("bundle", help="bundleRelease (signed AAB if keystore.properties is set in the app project)")
+    b = sub.add_parser("bundle", help="Build signed release AAB for Play Store (bundleRelease)")
     b.add_argument("--serve-after", action="store_true", help="Start HTTP staging after build")
 
     sub.add_parser("serve", help="HTTP staging only (expects APK/AAB already in build outputs)")
@@ -130,7 +131,7 @@ def main() -> None:
 
     if args.command == "dev":
         sys.exit(cmd_dev(cfg, args))
-    if args.command == "apk":
+    if args.command == "build":
         sys.exit(cmd_apk_only(cfg, args))
     if args.command == "bundle":
         sys.exit(cmd_bundle(cfg, args))

@@ -1,49 +1,51 @@
-# android-deploy-kit
+# BTD Android Kit
+
+<div align="center">
+
+### **B**uild · **T**est · **D**eploy
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab.svg)](https://www.python.org/)
-[![CI](https://github.com/gauravghongde/android-deploy-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gauravghongde/android-deploy-kit/actions)
+[![CI](https://github.com/gauravghongde/btd-android-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/gauravghongde/btd-android-kit/actions)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg)](#zero-runtime-dependencies)
 
-**Build, deploy, and debug Android apps — without Android Studio.**
+---
 
-A lightweight, config-driven Python CLI for developers on resource-constrained machines. If you have a JDK, the Android SDK command-line tools, and Python 3.9+, you have everything you need.
+**The complete Android app development cycle — on any computer, without Android Studio.**
+
+</div>
+
+> **You don't need a $2,000 machine to build Android apps.**
+>
+> Android Studio is an 8 GB RAM-hungry, 4+ GB beast that assumes you have hardware to spare. Millions of developers don't. Students in developing countries, hobbyists on ageing laptops, tinkerers on hand-me-down desktops — they're all locked out of Android development by a single bottleneck: the IDE they can't run.
+>
+> **BTD Android Kit removes that bottleneck entirely.**
+>
+> With just a JDK, the Android SDK command-line tools (~200 MB total), and Python 3.9+, you get the full cycle: **Build** your APK, **Test** it live on your phone with real-time logcat in the browser, and **Deploy** a signed release bundle straight to the Google Play Store. No IDE. No 16 GB RAM. No excuses.
+>
+> This is Android development for everyone — including those on potato PCs.
 
 ---
 
-## Why?
+## What Can You Do?
 
-Android Studio is a **4+ GB** download that needs **8 GB+ RAM** to run comfortably. Not everyone has that luxury.
-
-**android-deploy-kit** is for developers who:
-- 💻 Work on older or low-spec machines ("potato computers")
-- ⚡ Prefer terminal workflows over a heavy IDE
-- 🧪 Want a fast build → deploy → debug loop without overhead
-- 📦 Need to produce signed release bundles for the Play Store
-
-All you need is **~200 MB** for the JDK + SDK command-line tools + this kit.
-
----
-
-## Features
-
-| Command | What it does |
+| Command | What happens |
 |---------|-------------|
-| `android-deploy --config app.json dev` | Build debug APK → wireless ADB deploy → launch app → open logcat UI → start LAN download server |
-| `android-deploy --config app.json apk` | Build debug APK only |
-| `android-deploy --config app.json bundle` | Build signed release AAB for Play Store |
-| `android-deploy --config app.json serve` | Serve existing APK/AAB over LAN for sideloading |
+| `btd --config app.json dev` | **Full cycle** — Build debug APK → deploy to phone via wireless ADB → launch app → open logcat viewer → start LAN download server |
+| `btd --config app.json build` | **Build** — Compile debug APK only |
+| `btd --config app.json bundle` | **Deploy** — Build signed release AAB for Play Store upload |
+| `btd --config app.json serve` | **Share** — Serve existing APK/AAB over LAN for sideloading |
 
-### Highlights
+### Feature Highlights
 
-- 🔧 **Config-driven** — one JSON file per app: paths, ports, JDK locations, everything
-- 📡 **Wireless ADB** — interactive pairing wizard with persistent state (pair once, deploy forever)
-- 🖥️ **Browser-based logcat viewer** — real-time SSE stream with pause, level filters, tag/package filters, regex search, and copy
-- 📲 **LAN staging server** — download APK/AAB from any phone on your Wi-Fi
-- 🔑 **Release signing** — build signed `.aab` bundles ready for Google Play Console
-- 🛠️ **Smart discovery** — auto-finds `adb` and `JAVA_HOME` from env vars, `local.properties`, and common install paths
-- 🐛 **Samsung fix** — auto-drops duplicate `_adb-tls-connect._tcp` mDNS transports
-- **Zero runtime dependencies** — uses only the Python standard library
+- 🔨 **Build** — Gradle builds (`assembleDebug`, `bundleRelease`) driven entirely from the terminal
+- 🧪 **Test** — Browser-based logcat viewer with real-time SSE streaming, level/tag/package filters, regex search, pause/resume, and copy-to-clipboard
+- 🚀 **Deploy** — Wireless ADB with interactive pairing wizard (pair once, deploy forever), plus signed `.aab` bundles ready for Google Play Console
+- 📲 **Share** — LAN staging server lets any phone on your Wi-Fi download the APK directly
+- ⚙️ **Config-driven** — One JSON file per app: paths, ports, JDK locations, everything
+- 🛠️ **Smart discovery** — Auto-finds `adb` and `JAVA_HOME` from env vars, `local.properties`, and common install paths
+- 🐛 **Samsung fix** — Auto-drops duplicate `_adb-tls-connect._tcp` mDNS transports
+- **Zero runtime dependencies** — Uses only the Python standard library
 
 ---
 
@@ -57,6 +59,8 @@ All you need is **~200 MB** for the JDK + SDK command-line tools + this kit.
 | **JDK 17** | [Eclipse Temurin](https://adoptium.net/) (recommended) or any OpenJDK distribution |
 | **Android SDK** (CLI tools only) | [Command-line tools](https://developer.android.com/studio#command-line-tools-only) (~150 MB) |
 | **Your Android project** | Must include the Gradle wrapper (`gradlew` / `gradlew.bat`) |
+
+> **Total disk footprint: ~200 MB** — compare that to Android Studio's 4+ GB.
 
 ### 1. Install the SDK command-line tools
 
@@ -72,13 +76,13 @@ Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to the SDK directory, **or** create a
 sdk.dir=/path/to/your/android/sdk
 ```
 
-### 2. Install android-deploy-kit
+### 2. Install BTD Android Kit
 
 ```bash
 pip install -e .
 ```
 
-This gives you the `android-deploy` command globally.
+This gives you the `btd` command globally.
 
 ### 3. Configure your app
 
@@ -99,18 +103,17 @@ Edit the key fields:
 }
 ```
 
-### 4. Build & deploy
+### 4. Build, Test & Deploy
 
 ```bash
-android-deploy --config deploy/myapp.deploy.json dev
+btd --config deploy/myapp.deploy.json dev
 ```
 
 This single command will:
-1. Run `assembleDebug` via Gradle
-2. Connect to your phone (USB or wireless ADB)
-3. Uninstall → install → launch the app
-4. Open the logcat viewer in your browser
-5. Start a LAN download server for sideloading
+1. ⚒️ **Build** — Run `assembleDebug` via Gradle
+2. 📡 **Deploy** — Connect to your phone (USB or wireless ADB), uninstall → install → launch
+3. 🧪 **Test** — Open the logcat viewer in your browser for real-time debugging
+4. 📲 **Share** — Start a LAN download server for sideloading
 
 ---
 
@@ -151,7 +154,7 @@ To produce a signed AAB for Google Play:
 
 4. **Build**:
    ```bash
-   android-deploy --config deploy/myapp.deploy.json bundle
+   btd --config deploy/myapp.deploy.json bundle
    ```
 
 5. Upload the printed `.aab` path to [Google Play Console](https://play.google.com/console/).
@@ -162,19 +165,19 @@ To produce a signed AAB for Google Play:
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│                    android-deploy --config ... dev               │
+│                      btd --config ... dev                        │
 ├──────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │  1. Config Loader     ─── reads JSON, resolves paths, finds JDK │
 │          │                                                       │
-│  2. Gradle Runner     ─── invokes gradlew assembleDebug          │
+│  2. BUILD             ─── invokes gradlew assembleDebug          │
 │          │                                                       │
-│  3. ADB Manager       ─── discovers adb, connects wireless,     │
+│  3. DEPLOY            ─── discovers adb, connects wireless,     │
 │          │                 dedupes transports, installs APK      │
 │          │                                                       │
-│  4. Logcat Server     ─── SSE stream → browser UI (port 8766)   │
+│  4. TEST              ─── SSE logcat stream → browser UI (:8766)│
 │          │                                                       │
-│  5. Staging Server    ─── HTTP download page (port 8080)         │
+│  5. SHARE             ─── HTTP download page (:8080)             │
 │                                                                  │
 └──────────────────────────────────────────────────────────────────┘
 ```
@@ -193,7 +196,7 @@ To produce a signed AAB for Google Play:
 
 This project uses **only the Python standard library**. No `pip install requests`, no `pip install click`. Just Python.
 
-This is intentional: the target users are on constrained machines. Every dependency is a potential install failure.
+This is intentional: the target users are on constrained machines. Every dependency is a potential install failure, a version conflict, a reason to give up. BTD doesn't do that to you.
 
 ---
 

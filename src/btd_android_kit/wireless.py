@@ -6,7 +6,7 @@ import re
 import sys
 from typing import Optional
 
-from android_deploy_kit.adb_util import (
+from btd_android_kit.adb_util import (
     adb_connect,
     adb_install,
     adb_launch,
@@ -15,7 +15,7 @@ from android_deploy_kit.adb_util import (
     pick_install_serial,
     prepare_device_serials,
 )
-from android_deploy_kit.config_loader import KitConfig
+from btd_android_kit.config_loader import KitConfig
 
 
 def load_wireless(cfg: KitConfig) -> Optional[dict]:
